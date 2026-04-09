@@ -8,7 +8,6 @@ format:
     chalkboard: 
       buttons: true
     preview-links: auto
-    height: 800
 editor_options: 
   chunk_output_type: console
 ---
@@ -43,7 +42,6 @@ penguins_no_NA <- penguins |>
 
 ::: {.fragment .incremental}
 ###### Basic tidyverse table:
-
 ```r
 as_tibble(penguins)
 ```
@@ -54,6 +52,7 @@ as_tibble(penguins)
 as_tibble(head(penguins))
 ```
 :::
+
 
 ::: {.fragment .fade-in}
 - DT can use the same input and produce an extensively customised and interactive table
@@ -191,8 +190,8 @@ penguins_no_NA |>
   formatRound("bill length (mm)", 0)
 ```
 
-
 ## Example Output {.smaller}
+
 ```{r}
 penguins_no_NA |>
   datatable(options = list(pageLength = 5, 
@@ -200,7 +199,7 @@ penguins_no_NA |>
                            dom = "ltip"),
             class = "stripe hover row-border",
             rownames = FALSE, 
-            colnames = c("bill length (mm)" = 3, 
+            colnames = c("bill length (mm)" = 3,
                          "bill depth (mm)" = 4, 
                          "flipper length (mm)" = 5, 
                          "body mass (g)" = 6),
@@ -213,7 +212,6 @@ penguins_no_NA |>
   formatStyle(3, color = "darkslateblue") |>
   formatRound("bill length (mm)", 0)
 ```
-
 
 ## Making Tables Interactive {.smaller}
 
@@ -283,8 +281,8 @@ penguins_no_NA |>
   formatRound("bill length (mm)")
 ```
 
-## DT package guide
+## Thank you!
+
+### DT Package Guide
 
 [Here](https://rstudio.github.io/DT/) is the guide to the package on github.
-
-### Thank you!
