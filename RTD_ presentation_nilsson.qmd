@@ -1,0 +1,290 @@
+---
+title: "R Tip of the Day: the DT package"
+author: "Kaisa Nilsson"
+format:
+  revealjs: 
+    theme: solarized
+    slide-number: true
+    chalkboard: 
+      buttons: true
+    preview-links: auto
+    height: 800
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#|include: FALSE
+
+library(DT)
+library(tidyverse)
+library(palmerpenguins)
+
+penguins <- penguins
+
+penguins_no_NA <- penguins |>
+  drop_na()
+```
+
+
+## What is the DT package?
+
+::: {.fragment .fade-in}
+- ["DT" is an abbreviation for "DataTables" -- it is the R interface with the JavaScript library of the same name]{style="color:darkorange1;"}
+:::
+
+::: {.fragment .fade-in}
+- It is designed for formatting, styling, and creating interactive tables in HTML
+
+- Since it bridges from R to Java script, it can be used with other R packages like tidyverse, dplyr, shiny...
+:::
+
+## Why is this useful?
+
+::: {.fragment .incremental}
+###### Basic tidyverse table:
+
+```r
+as_tibble(penguins)
+```
+:::
+
+::: {.fragment .incremental}
+```{r}
+as_tibble(head(penguins))
+```
+:::
+
+::: {.fragment .fade-in}
+- DT can use the same input and produce an extensively customised and interactive table
+:::
+
+## The basic function: `datatable()` {.smaller}
+
+::: {.fragment .fade-in}
+- takes a dataset as an argument and creates a nicely formatted, default table with interactive pages, a search bar, and entry numbers
+:::
+
+::: {.fragment .incremental}
+```r
+datatable(head(penguins))
+```
+:::
+
+::: {.fragment .incremental}
+```{r}
+datatable(head(penguins))
+```
+:::
+
+## Changing visual elements: `options`
+
+`options` is an argument within `datatable()` that does the work of converting a list of customization options in R into JSON (a JavaScript data format) to create the table
+
+::: {.fragment .fade-in}
+- hundreds of options for customizing tables! (you can find a list [here](https://datatables.net/reference/option/))
+:::
+
+:::{.fragment .incremental}
+- `pageLength` changes the number of entries per page
+- `lengthMenu` sets the options 
+- `dom` defines which control elements to include, such as filtering/searching, pagination, and the table itself
+:::
+
+## Example Code {auto-animate=true}
+```{.r code-line-numbers="2-4"}
+penguins_no_NA |>
+  datatable(options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           dom = "ltip"),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3,
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data"
+  ) |> 
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)", 0)
+```
+
+## Changing Visual Elements: Arguments
+
+You can also change how a table appears with arguments within `datatable()`:
+
+::: {.fragment .incremental}
+- `rownames` and `colnames` customize and/or remove names
+:::
+
+::: {.fragment .incremental}
+- `caption` adds a caption or title
+:::
+
+::: {.fragment .incremental}
+- `class` changes how cells appear (borders, shading, etc) -- this uses CSS classes
+:::
+
+::: {.fragment .incremental}
+- many others, including ones that let you write JavaScript functions
+:::
+
+
+## Example Code
+```{.r code-line-numbers="5-12"}
+penguins_no_NA |>
+  datatable(options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           dom = "ltip"),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3, 
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data"
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)", 0)
+```
+
+
+## Changing Visual Elements: Functions
+
+You can also pipe the `datatable()` output to functions to format individual cells: 
+
+- `formatStyle()` takes a column and its arguments `color`, `backgroundColor`, `fontWeight`, `fontSize`, and more change how each cell looks
+
+::: {.fragment .incremental}
+  - additional DT functions can be used within `formatStyle()`, such as `styleEqual()` which uses conditions to map certain values to CSS styles
+  
+  - other `format_()` functions like `formatRound()` or `formatPercentage()` reformat numerical values within the table automatically, adding symbols or rounding the inputted columns
+:::
+
+## Example Code
+```{.r code-line-numbers="13-20"}
+penguins_no_NA |>
+  datatable(options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           dom = "ltip"),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3,
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data"
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)", 0)
+```
+
+
+## Example Output {.smaller}
+```{r}
+penguins_no_NA |>
+  datatable(options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           dom = "ltip"),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3, 
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data"
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)", 0)
+```
+
+
+## Making Tables Interactive {.smaller}
+
+::: {.fragment .incremental}
+DT also offers more interactive elements!
+
+- Defaults: searching the tables, pages, changing the number of entries per page, changing the order of values in a column
+
+- Some other options:
+
+- the argument `filter` adds a column filter, rather than a table wide filter, to either the top or bottom of the table
+
+- the argument `extensions` adds functionality like `ColReorder`, where you can move columns when viewing the table
+
+- `searchHighlight` in the `options` list highlights table- and column-wide searched terms
+:::
+
+
+## Example code {auto-animate=true}
+```{.r code-line-numbers="2|5|14"}
+penguins_no_NA |>
+  datatable(extensions = "ColReorder",
+            options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           searchHighlight = TRUE, 
+                           colReorder = TRUE),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3, 
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data",
+            filter = "top",
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)")
+```
+
+
+## Interactive Table Example {.smaller}
+
+```{r}
+penguins_no_NA |>
+  datatable(extensions = "ColReorder",
+            options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           searchHighlight = TRUE, colReorder = TRUE),
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3, 
+                         "bill depth (mm)" = 4, 
+                         "flipper length (mm)" = 5, 
+                         "body mass (g)" = 6),
+            caption = "Palmer Penguins Data",
+            filter = "top",
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)")
+```
+
+## DT package guide
+
+[Here](https://rstudio.github.io/DT/) is the guide to the package on github.
+
+### Thank you!
