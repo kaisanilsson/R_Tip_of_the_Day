@@ -4,6 +4,7 @@ author: "Kaisa Nilsson"
 format:
   revealjs: 
     theme: solarized
+    transition: fade
     slide-number: true
     chalkboard: 
       buttons: true
