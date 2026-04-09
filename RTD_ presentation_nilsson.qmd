@@ -1,0 +1,84 @@
+---
+title: "DT"
+subtitle: "R Tip of the Day"
+author: "Kaisa Nilsson"
+format:
+  revealjs: 
+    slide-number: true
+    chalkboard: 
+      buttons: true
+    preview-links: auto
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#|include: FALSE
+
+library(DT)
+library(tidyverse)
+library(palmerpenguins)
+
+penguins <- penguins
+
+penguins_no_NA <- penguins |>
+  drop_na()
+```
+
+
+## What is the DT package?
+
+::: {.fragment .fade-in}
+- "DT" is an abbreviation for "DataTables" -- it is the R interface with the JavaScript library of the same name
+- it is designed for formatting, styling, and creating interactive tables in HTML
+  - it can be also used with shiny
+:::
+
+## Why is this useful?
+
+###### Basic tidyverse table:
+
+```r
+as_tibble(penguins)
+```
+::: {.fragment .incremental}
+```{r}
+as_tibble(head(penguins))
+```
+:::
+
+## The basic function: datatable()
+
+
+```r
+datatable(head(penguins))
+```
+::: {.fragment .incremental}
+```{r}
+datatable(head(penguins), options = list(pageLength = 5))
+```
+:::
+
+
+## Changing visual elements: Options
+
+```{r}
+penguins_no_NA |>
+  datatable(options = list(pageLength = 5, 
+                           lengthMenu = c(5, 10, 15, 20),
+                           dom = "ltip"),
+            height = "300px",
+            class = "stripe hover row-border",
+            rownames = FALSE, 
+            colnames = c("bill length (mm)" = 3, "bill depth (mm)" = 4, "flipper length (mm)" = 5, "body mass (g)" = 6),
+            caption = "Palmer Penguins Data"
+  ) |>
+  formatStyle("species", fontWeight = "bold") |>
+  formatStyle("sex", backgroundColor = styleEqual(unique(penguins_no_NA$sex), 
+                                                  c("lightblue", "pink"))
+  ) |>
+  formatStyle(3, color = "darkslateblue") |>
+  formatRound("bill length (mm)")
+
+```
+
